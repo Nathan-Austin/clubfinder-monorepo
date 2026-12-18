@@ -120,7 +120,7 @@ Status: `pm2 ls`, `systemctl status <unit>`.
 
 1. Refuses to run if the checkout is not on `main`, has uncommitted changes to
    tracked files, or the commit is not a fast-forward.
-2. **Fails before changing anything if a `requirements*.txt` changed** in
+2. **Fails before changing anything if a `requirements*.txt` or `constraints.txt` changed** in
    barfindr or data_collection. Python packages are installed
    by hand; the error message lists the commands.
    **New or changed `clubfindr/migrations/*.sql` are applied automatically**
