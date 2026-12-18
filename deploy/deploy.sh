@@ -89,7 +89,7 @@ if [ -n "$REQS" ] && [ "${REQUIREMENTS_INSTALLED:-0}" != 1 ]; then
 		echo
 		echo "  cd $REPO"
 		echo "$REQS" | while read -r f; do
-			echo "  $REPO/${f%%/*}/.venv/bin/pip install -r <(git show $TARGET:$f)"
+			echo "  $REPO/${f%%/*}/.venv/bin/pip install -r <(git show $TARGET:$f) -c $REPO/${f%%/*}/constraints.txt"
 		done
 		echo "  REQUIREMENTS_INSTALLED=1 bash <(git show $TARGET:deploy/deploy.sh) $TARGET"
 	} >&2

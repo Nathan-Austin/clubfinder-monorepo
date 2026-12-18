@@ -1,0 +1,55 @@
+# Exact versions the production venv runs (barfindr/.venv, Python 3.12, arm64).
+# requirements.txt leaves Celery's dependencies unpinned, and the newest kombu refuses the
+# pinned redis 5.0.1 (the worker crash-looped on it, 2026-12-18), so the Celery stack is
+# held at the versions the old conda env ran. Install with:
+#   .venv/bin/pip install -r requirements.txt -c constraints.txt
+alembic==1.13.1
+amqp==5.3.1
+annotated-types==0.8.0
+anyio==4.16.0
+billiard==4.2.1
+celery==5.3.6
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+click==8.1.7
+click-didyoumean==0.3.1
+click-plugins==1.1.1
+click-repl==0.3.0
+cryptography==51.0.1
+fastapi==0.109.0
+greenlet==3.5.6
+h11==0.16.0
+idna==3.22
+iniconfig==2.3.1
+kombu==5.4.2
+Mako==1.4.3
+MarkupSafe==3.0.4
+numpy==1.26.3
+packaging==26.4
+pandas==2.2.0
+pluggy==1.7.0
+prompt_toolkit==3.0.53
+psycopg2-binary==2.9.9
+pycparser==3.12
+pydantic==2.14.4
+pydantic_core==2.50.5
+pytest==7.4.4
+pytest-asyncio==0.23.2
+python-dateutil==2.9.0.post0
+python-dotenv==1.0.0
+pytz==2024.1
+PyYAML==6.0.1
+redis==5.0.1
+requests==2.31.0
+six==1.17.0
+SQLAlchemy==2.0.23
+starlette==0.35.1
+structlog==24.1.0
+typing_extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2026.6
+urllib3==2.8.1
+uvicorn==0.27.0
+vine==5.1.0
+wcwidth==0.9.6

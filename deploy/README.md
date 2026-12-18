@@ -86,11 +86,13 @@ first run:
 
 ```bash
 cd /home/nathan/clubfinder/barfindr
-/usr/bin/python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+/usr/bin/python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -c constraints.txt
 cd ../data_collection
 /usr/bin/python3 -m venv .venv && .venv/bin/pip install -r constraints.txt
 ```
 
+barfindr's `constraints.txt` holds Celery's own dependencies at working versions: unpinned,
+pip picks a kombu that rejects the pinned redis 5.0.1 and the worker crash-loops.
 data_collection installs from `constraints.txt`, the exact versions production runs;
 `requirements.txt` there is mostly unpinned and resolves to pandas 3 / numpy 2, which the
 scrapers have not been run against.
