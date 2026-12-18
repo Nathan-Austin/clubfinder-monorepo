@@ -5,10 +5,8 @@ LOG_FILE="$LOG_DIR/cron.log"
 DETAIL_LOG_FILE="$LOG_DIR/cron_details.log"
 SCRIPT_PATH="/home/nathan/clubfinder/data_collection/data_collection.py"
 LOCKFILE="/tmp/data_col.lock"
-CONDA_ENV="data_col_env"
-
-CONDA_PATH="/home/nathan/anaconda3/bin/conda"
-CONDA_SH="/home/nathan/anaconda3/etc/profile.d/conda.sh"
+# The venv in data_collection/.venv (python3 -m venv, see constraints.txt)
+VENV="/home/nathan/clubfinder/data_collection/.venv"
 
 mkdir -p "$LOG_DIR"
 
@@ -23,36 +21,19 @@ trap "rm -f $LOCKFILE" EXIT
 
 echo "[INFO] === Run started at $(date) ===" >> "$LOG_FILE"
 
-# Check if conda.sh exists
-if [ ! -f "$CONDA_SH" ]; then
-  echo "[ERROR] Conda initialization file not found at $CONDA_SH." >> "$LOG_FILE"
-  echo "Looking for alternatives..." >> "$DETAIL_LOG_FILE"
-  find /home/nathan -name conda.sh 2>/dev/null >> "$DETAIL_LOG_FILE"
+# Check the venv exists
+if [ ! -x "$VENV/bin/python" ]; then
+  echo "[ERROR] No Python venv at $VENV. Build it: see data_collection/constraints.txt." >> "$LOG_FILE"
   exit 1
 fi
 
-# Source conda.sh to initialize conda in this shell
-echo "[INFO] Initializing conda from $CONDA_SH" >> "$DETAIL_LOG_FILE"
-source "$CONDA_SH"
-
-# Activate the conda environment
-echo "[INFO] Activating conda environment: $CONDA_ENV" >> "$DETAIL_LOG_FILE"
-conda activate "$CONDA_ENV"
-
-# Verify environment was activated
-if [ $? -ne 0 ]; then
-  echo "[ERROR] Failed to activate conda environment '$CONDA_ENV'. Check if it exists." >> "$LOG_FILE"
-  conda env list >> "$DETAIL_LOG_FILE"
-  exit 1
-fi
+# Put the venv first on PATH, as activating it would
+export PATH="$VENV/bin:$PATH"
 
 # Run the Python script
 echo "[INFO] Running Python script: $SCRIPT_PATH" >> "$DETAIL_LOG_FILE"
-python "$SCRIPT_PATH" >> "$DETAIL_LOG_FILE" 2>&1
+"$VENV/bin/python" "$SCRIPT_PATH" >> "$DETAIL_LOG_FILE" 2>&1
 STATUS=$?
-
-# Deactivate the conda environment
-conda deactivate
 
 # Log completion status
 if [ $STATUS -eq 0 ]; then

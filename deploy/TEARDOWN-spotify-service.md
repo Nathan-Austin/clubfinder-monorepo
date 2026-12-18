@@ -57,7 +57,7 @@ and a venue login on https://www.clubfindr.com/login/bars.
 Push `main` (CI must pass). The deploy (`deploy/deploy.sh` from the new commit) stops first with
 **"Python requirements changed"** (barfindr dropped `spotipy`). Nothing has been deployed yet.
 Run the printed `pip install -r …` lines (they are no-ops apart from the removed package), and
-optionally `~/anaconda3/bin/pip uninstall -y spotipy`. **Do not run the printed resume command
+optionally `barfindr/.venv/bin/pip uninstall -y spotipy`. **Do not run the printed resume command
 yet**: the next stop needs the order in step 3.
 
 ## 3. Apply the safe migrations by hand, then finish the deploy

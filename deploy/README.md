@@ -11,9 +11,9 @@ gitignored `.env` in its own directory (see the `.env.example` next to it).
 |---|---|---|---|
 | nginx | 80, 443 | system package | `nginx.service`; site `deploy/nginx/sveltekit.config` → `/etc/nginx/sites-available/`, symlinked in `sites-enabled/`. TLS via certbot (`/etc/letsencrypt/live/clubfindr.com/`) |
 | clubfindr (SvelteKit) | 3000 | `node build/index.js` under PM2 | `pm2-nathan.service` runs `pm2 resurrect` at boot; process defined in `clubfindr/ecosystem.config.cjs` |
-| barfindr | – | conda `base` (`~/anaconda3`) | `barfindr.service` (`python -m src.barfindr.main`: initialises services, then idles; no HTTP port) |
-| barfindr Celery worker | – | conda `base` | `barfindr-celery-worker.service` → `barfindr/run_celery_worker.sh` (queues `celery,spotify,maintenance`) |
-| barfindr Celery beat | – | conda `base` | `barfindr-celery-beat.service` |
+| barfindr | – | venv `barfindr/.venv` | `barfindr.service` (`python -m src.barfindr.main`: initialises services, then idles; no HTTP port) |
+| barfindr Celery worker | – | venv `barfindr/.venv` | `barfindr-celery-worker.service` → `barfindr/run_celery_worker.sh` (queues `celery,spotify,maintenance`) |
+| barfindr Celery beat | – | venv `barfindr/.venv` | `barfindr-celery-beat.service` |
 | PostgreSQL 16 | 5432 | system package `postgresql-16`, cluster `16-main` | `postgresql@16-main.service`; database `clubfindr`, schema `clubfindr` |
 | Redis 7 | 6379 (localhost) | system package `redis-server` | `redis-server.service`; Celery broker for both Python services |
 | Cron | – | user `nathan` crontab | lines in `deploy/cron/clubfinder.crontab` |
@@ -80,7 +80,20 @@ sudo install -m 0440 -o root -g root deploy/sudoers/clubfinder-deploy /etc/sudoe
 sudo visudo -cf /etc/sudoers.d/clubfinder-deploy
 ```
 
-barfindr uses the conda `base` environment with `barfindr/requirements.txt`.
+Both Python components run from a plain venv on the system Python (3.12), not Anaconda
+(retired 2026-12-18). The venvs are gitignored; build them before the units or the cron job
+first run:
+
+```bash
+cd /home/nathan/clubfinder/barfindr
+/usr/bin/python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cd ../data_collection
+/usr/bin/python3 -m venv .venv && .venv/bin/pip install -r constraints.txt
+```
+
+data_collection installs from `constraints.txt`, the exact versions production runs;
+`requirements.txt` there is mostly unpinned and resolves to pandas 3 / numpy 2, which the
+scrapers have not been run against.
 
 ## Restarting
 

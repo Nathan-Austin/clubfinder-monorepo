@@ -276,7 +276,7 @@ Production setup (services, ports, restarts, logs) is documented in
 `deploy/README.md`; the live systemd units, nginx site and cron lines
 are copied in `deploy/`. Summary:
 - clubfindr: `node build/index.js` on :3000 under PM2 (`clubfindr/ecosystem.config.cjs`, resurrected at boot by `pm2-nathan.service`)
-- barfindr: `barfindr`, `barfindr-celery-worker`, `barfindr-celery-beat`; conda `base`
+- barfindr: `barfindr`, `barfindr-celery-worker`, `barfindr-celery-beat`; venv `barfindr/.venv` (data_collection: `data_collection/.venv`)
 - Redis and PostgreSQL 16 are system packages; nginx site `sveltekit.config` (clubfindr.com) proxies to :3000
 - Firewall: ufw rules in `deploy/ufw-rules.sh` (80/443 Cloudflare-only)
 - Pushing to `main` deploys to production after Main CI passes (`deploy.yml` runs `deploy/deploy.sh`); new SQL migrations are applied by the deploy (it stops for destructive or failing ones); Python requirements and `deploy/` files are applied by hand (the deploy stops and prints the commands when requirements changed)
@@ -300,13 +300,13 @@ The monorepo uses path-based workflow triggering for efficient CI:
    - Needs no secrets
 
 3. **barfindr-ci.yml**: Backend API CI
-   - Runs on Python 3.10 and 3.11
+   - Runs on Python 3.10, 3.11 and 3.12 (production runs 3.12)
    - Spins up PostgreSQL and Redis services
    - Executes: lint (flake8, black, isort), pytest with coverage
    - Uploads coverage to Codecov
 
 4. **data-collection-ci.yml**: Data scraping validation
-   - Runs on Python 3.10 and 3.11
+   - Runs on Python 3.10, 3.11 and 3.12 (production runs 3.12)
    - Executes: lint, configuration validation, security scan (bandit)
 
 5. **app-clubfindr-ci.yml**: Mobile app CI
@@ -320,7 +320,7 @@ The monorepo uses path-based workflow triggering for efficient CI:
 The Python lint tools are pinned in the workflows (`black==26.10.1`, `isort==9.0.2`,
 `flake8==7.4.1`, `bandit==1.9.4`); format with those versions, since another `black` release
 formats differently and fails CI. Bump the pins deliberately, reformatting in the same commit,
-and check each version supports Python 3.10 (the CI matrix runs 3.10 and 3.11).
+and check each version supports Python 3.10 (the CI matrix runs 3.10 to 3.12).
 
 To test workflows locally before pushing:
 
@@ -339,5 +339,5 @@ cd ../barfindr && pytest
 
 - Workflows only trigger on changes to their respective directories
 - Uses caching for dependencies (pnpm, pip, npm)
-- Matrix builds test multiple versions (Python 3.10/3.11; clubfindr runs on Node 24 only)
+- Matrix builds test multiple versions (Python 3.10/3.11/3.12; clubfindr runs on Node 24 only)
 - Path filtering prevents unnecessary workflow runs

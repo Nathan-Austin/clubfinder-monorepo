@@ -51,3 +51,6 @@ run_state.json
 
 docker-compose.test.yml
 requirements.clean.txt
+
+# Python venv (built on the server, see deploy/README.md)
+.venv/
