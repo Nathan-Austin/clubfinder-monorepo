@@ -11,7 +11,7 @@
 #
 # What it does:
 #   - refuses to run on a dirty or non-main checkout, or a non-fast-forward
-#   - fails before touching anything if a requirements*.txt changed: Python
+#   - fails before touching anything if a requirements*.txt or constraints.txt changed: Python
 #     packages are installed by hand, then the deploy is finished with
 #     REQUIREMENTS_INSTALLED=1 (the failure message prints the exact commands)
 #   - applies new clubfindr/migrations/*.sql with psql (connection from
@@ -78,7 +78,7 @@ git merge-base --is-ancestor "$PREV" "$TARGET" ||
 CHANGED=$(git diff --name-only "$PREV" "$TARGET")
 log "Deploying ${PREV:0:7} -> ${TARGET:0:7} ($(echo "$CHANGED" | grep -c .) files changed)"
 
-REQS=$(echo "$CHANGED" | grep -E '^(barfindr|data_collection)/(.*/)?requirements[^/]*\.txt$' || true)
+REQS=$(echo "$CHANGED" | grep -E '^(barfindr|data_collection)/((.*/)?requirements[^/]*|constraints)\.txt$' || true)
 if [ -n "$REQS" ] && [ "${REQUIREMENTS_INSTALLED:-0}" != 1 ]; then
 	{
 		echo "Python requirements changed:"
@@ -88,8 +88,18 @@ if [ -n "$REQS" ] && [ "${REQUIREMENTS_INSTALLED:-0}" != 1 ]; then
 		echo "server is still at ${PREV:0:7}. To finish this deploy, on the server:"
 		echo
 		echo "  cd $REPO"
-		echo "$REQS" | while read -r f; do
-			echo "  $REPO/${f%%/*}/.venv/bin/pip install -r <(git show $TARGET:$f) -c $REPO/${f%%/*}/constraints.txt"
+		# One command per component. barfindr installs requirements.txt held to
+		# constraints.txt; data_collection installs constraints.txt alone (its
+		# requirements.txt is looser and does not resolve against it).
+		echo "$REQS" | cut -d/ -f1 | sort -u | while read -r c; do
+			case "$c" in
+			barfindr)
+				echo "  $REPO/$c/.venv/bin/pip install -r <(git show $TARGET:$c/requirements.txt) -c <(git show $TARGET:$c/constraints.txt)"
+				;;
+			data_collection)
+				echo "  $REPO/$c/.venv/bin/pip install -r <(git show $TARGET:$c/constraints.txt)"
+				;;
+			esac
 		done
 		echo "  REQUIREMENTS_INSTALLED=1 bash <(git show $TARGET:deploy/deploy.sh) $TARGET"
 	} >&2
