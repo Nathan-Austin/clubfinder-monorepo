@@ -7,8 +7,9 @@ User=nathan
 WorkingDirectory=/home/nathan/clubfinder/barfindr
 EnvironmentFile=/home/nathan/clubfinder/barfindr/.env
 
-# Conda activation - adjust paths and environment name
-ExecStart=/bin/bash -c 'source /home/nathan/anaconda3/etc/profile.d/conda.sh && conda activate base && PYTHONPATH=/home/nathan/clubfinder/barfindr/src celery -A src.barfindr.celery:app beat --loglevel=info'
+# Runs from the venv in barfindr/.venv (python3 -m venv, barfindr/requirements.txt)
+Environment=PYTHONPATH=/home/nathan/clubfinder/barfindr/src
+ExecStart=/home/nathan/clubfinder/barfindr/.venv/bin/celery -A src.barfindr.celery:app beat --loglevel=info
 
 Restart=always
 

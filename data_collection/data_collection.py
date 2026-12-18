@@ -187,7 +187,7 @@ def build_database_tables(city_name):
 def run_with_timeout(script_path, args, timeout):
     """Run a Python script with a timeout and capture output."""
     try:
-        cmd = ["python3", script_path] + args
+        cmd = [sys.executable, script_path] + args
         logging.info(f"Starting: {' '.join(cmd)}")
 
         # Use Popen to capture output and enable timeout
